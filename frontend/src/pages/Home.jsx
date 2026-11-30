@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { getVinyls } from '../services/vinylService';
 import { getGenres } from '../services/genreService';
 import VinylCard from '../components/VinylCard';
@@ -9,6 +9,7 @@ function Home() {
   const [genres, setGenres] = useState([]);
   const [selectedGenre, setSelectedGenre] = useState('Todos');
   const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('recent');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -29,6 +30,30 @@ function Home() {
     loadVinyls();
   }, [selectedGenre, search]);
 
+  const sortedVinyls = useMemo(() => {
+    const list = [...vinyls];
+    switch (sortBy) {
+      case 'price-asc':
+        return list.sort((a, b) => Number(a.price) - Number(b.price));
+      case 'price-desc':
+        return list.sort((a, b) => Number(b.price) - Number(a.price));
+      case 'title-asc':
+        return list.sort((a, b) => a.title.localeCompare(b.title));
+      case 'year-desc':
+        return list.sort((a, b) => Number(b.year) - Number(a.year));
+      case 'year-asc':
+        return list.sort((a, b) => Number(a.year) - Number(b.year));
+      default:
+        return list;
+    }
+  }, [vinyls, sortBy]);
+
+  const handleResetFilters = () => {
+    setSelectedGenre('Todos');
+    setSearch('');
+    setSortBy('recent');
+  };
+
   return (
     <div className="home-page">
       <section className="hero-banner">
@@ -47,26 +72,24 @@ function Home() {
         onSelectGenre={setSelectedGenre}
         search={search}
         onSearchChange={setSearch}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
+        totalResults={sortedVinyls.length}
+        onReset={handleResetFilters}
       />
 
       {loading ? (
         <div className="loading-state">Cargando catálogo de vinilos...</div>
-      ) : vinyls.length === 0 ? (
+      ) : sortedVinyls.length === 0 ? (
         <div className="empty-state">
           <p>No se encontraron discos con esos filtros.</p>
-          <button
-            className="btn-primary-sm"
-            onClick={() => {
-              setSelectedGenre('Todos');
-              setSearch('');
-            }}
-          >
+          <button className="btn-primary-sm" onClick={handleResetFilters}>
             Restablecer filtros
           </button>
         </div>
       ) : (
         <section className="vinyl-grid">
-          {vinyls.map((vinyl) => (
+          {sortedVinyls.map((vinyl) => (
             <VinylCard key={vinyl._id} vinyl={vinyl} />
           ))}
         </section>

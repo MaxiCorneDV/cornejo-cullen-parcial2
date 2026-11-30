@@ -1,7 +1,7 @@
 {
   "name": "cornejo-cullen-backend",
   "version": "1.0.0",
-  "description": "Backend API REST - E-commerce de Discos de Vinilo (MERN - Parcial 2 Aplicaciones Híbridas)",
+  "description": "Backend API REST - E-commerce de Discos de Vinilo (Supabase / MongoDB - Final Aplicaciones Híbridas)",
   "main": "index.js",
   "type": "module",
   "scripts": {
@@ -10,6 +10,7 @@
     "seed": "node seed/seed.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.46.1",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",

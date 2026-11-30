@@ -41,6 +41,30 @@ export const validateLogin = (req, res, next) => {
   next();
 };
 
+export const validateUpdateProfile = (req, res, next) => {
+  const { name, email, password } = req.body;
+  const errors = [];
+
+  if (!name || name.trim().length < 3) {
+    errors.push('El nombre debe tener al menos 3 caracteres.');
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!email || !emailRegex.test(email)) {
+    errors.push('Debe ingresar un email válido.');
+  }
+
+  if (password && password.trim().length > 0 && password.length < 6) {
+    errors.push('La nueva contraseña debe tener al menos 6 caracteres.');
+  }
+
+  if (errors.length > 0) {
+    return res.status(400).json({ message: 'Error de validación en perfil', errors });
+  }
+
+  next();
+};
+
 export const validateVinyl = (req, res, next) => {
   const { title, artist, year, price, genre, coverUrl, description } = req.body;
   const errors = [];
@@ -61,7 +85,7 @@ export const validateVinyl = (req, res, next) => {
     errors.push('El género es obligatorio.');
   }
   if (!coverUrl || !coverUrl.trim()) {
-    errors.push('La imagen de portada es obligatoria.');
+    errors.push('La URL de la portada es obligatoria.');
   }
   if (!description || description.trim().length < 10) {
     errors.push('La descripción debe tener al menos 10 caracteres.');

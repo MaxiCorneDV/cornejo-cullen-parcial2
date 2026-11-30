@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -7,7 +7,8 @@ import VinylDetail from './pages/VinylDetail';
 import Cart from './pages/Cart';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import AdminDashboard from './pages/AdminDashboard';
+import AdminVinyls from './pages/AdminVinyls';
+import AdminGenres from './pages/AdminGenres';
 import Profile from './pages/Profile';
 import Error404 from './pages/404';
 import './App.css';
@@ -35,7 +36,23 @@ function App() {
             path="/admin"
             element={
               <ProtectedRoute>
-                <AdminDashboard />
+                <Navigate to="/admin/vinyls" replace />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/vinyls"
+            element={
+              <ProtectedRoute>
+                <AdminVinyls />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/genres"
+            element={
+              <ProtectedRoute>
+                <AdminGenres />
               </ProtectedRoute>
             }
           />

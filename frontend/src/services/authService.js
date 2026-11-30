@@ -17,3 +17,10 @@ export const registerRequest = async (userData) => {
 export const getProfileRequest = async () => {
   return await apiFetch('/auth/profile');
 };
+
+export const updateProfileRequest = async (profileData) => {
+  return await apiFetch('/auth/profile', {
+    method: 'PUT',
+    body: JSON.stringify(profileData)
+  });
+};

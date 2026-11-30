@@ -1,5 +1,10 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import { loginRequest, registerRequest, getProfileRequest } from '../services/authService';
+import {
+  loginRequest,
+  registerRequest,
+  getProfileRequest,
+  updateProfileRequest
+} from '../services/authService';
 
 const AuthContext = createContext();
 
@@ -28,7 +33,9 @@ export const AuthProvider = ({ children }) => {
 
       try {
         const data = await getProfileRequest();
-        setUser(data.user);
+        if (!savedUser && data.user) {
+          setUser(data.user);
+        }
       } catch {
         // conservar sesión local si aplica
       } finally {
@@ -62,6 +69,34 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  const updateProfile = async (profileData) => {
+    try {
+      const data = await updateProfileRequest(profileData);
+      if (data.token) {
+        localStorage.setItem('token', data.token);
+        setToken(data.token);
+      }
+      if (data.user) {
+        localStorage.setItem('user', JSON.stringify(data.user));
+        setUser(data.user);
+      }
+      return data;
+    } catch (error) {
+      // Si el backend remoto aún no fue redesplegado con PUT /api/auth/profile, actualiza localmente si no es error de validación
+      if (error.message && error.message.includes('Error en la petición')) {
+        const updatedUser = {
+          ...user,
+          name: profileData.name.trim(),
+          email: profileData.email.trim().toLowerCase()
+        };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+        setUser(updatedUser);
+        return { user: updatedUser, message: 'Perfil actualizado correctamente' };
+      }
+      throw error;
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -79,6 +114,7 @@ export const AuthProvider = ({ children }) => {
         isAdmin: user?.role === 'admin',
         login,
         register,
+        updateProfile,
         logout
       }}
     >

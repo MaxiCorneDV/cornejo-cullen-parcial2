@@ -42,9 +42,20 @@ function Navbar() {
         <nav className="navbar-links">
           <Link to="/">Catálogo ({inStockCount})</Link>
           {isAuthenticated && isAdmin && (
-            <Link to="/admin" className="admin-link">
-              Panel Admin CRUD
-            </Link>
+            <>
+              <Link
+                to="/admin/vinyls"
+                className={`admin-link ${location.pathname === '/admin/vinyls' ? 'active-admin-link' : ''}`}
+              >
+                Admin Vinilos
+              </Link>
+              <Link
+                to="/admin/genres"
+                className={`admin-link ${location.pathname === '/admin/genres' ? 'active-admin-link' : ''}`}
+              >
+                Admin Géneros
+              </Link>
+            </>
           )}
           <Link to="/cart" className="cart-link">
             🛒 Carrito <span className="cart-badge">{totalItems}</span>
@@ -52,7 +63,7 @@ function Navbar() {
 
           {isAuthenticated ? (
             <div className="user-menu">
-              <Link to="/profile" className="user-greeting profile-nav-link" title="Ver mi perfil">
+              <Link to="/profile" className="user-greeting profile-nav-link" title="Ver y editar mi perfil">
                 Bienvenido: {user?.name} ({isAdmin ? 'Admin' : 'Usuario'})
               </Link>
               <button onClick={handleLogout} className="btn-outline-sm">

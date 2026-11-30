@@ -32,7 +32,7 @@ function Login() {
       setSubmitting(true);
       const data = await login(formData);
       if (data.user?.role === 'admin') {
-        navigate('/admin');
+        navigate('/admin/vinyls');
       } else {
         navigate('/');
       }

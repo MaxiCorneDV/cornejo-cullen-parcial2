@@ -3,6 +3,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
 import { connectDB } from './config/db.js';
+import { isSupabaseConfigured, supabaseRest } from './config/supabase.js';
 import authRoutes from './routes/authRoutes.js';
 import vinylRoutes from './routes/vinylRoutes.js';
 import genreRoutes from './routes/genreRoutes.js';
@@ -29,9 +30,10 @@ app.get('/', (req, res) => {
   res.json({
     name: 'API REST - E-commerce de Discos de Vinilo',
     author: 'Cornejo Cullen',
-    course: 'Aplicaciones Híbridas - Parcial 2',
+    course: 'Aplicaciones Híbridas - Final',
+    database: isSupabaseConfigured() ? 'Supabase (PostgreSQL)' : 'MongoDB',
     endpoints: {
-      auth: ['/api/auth/register', '/api/auth/login', '/api/auth/profile'],
+      auth: ['/api/auth/register', '/api/auth/login', '/api/auth/profile (GET/PUT)'],
       vinyls: ['/api/vinyls', '/api/vinyls/:id'],
       genres: ['/api/genres', '/api/genres/:id'],
       users: ['/api/users', '/api/users/:id']
@@ -43,6 +45,34 @@ app.get('/', (req, res) => {
 const ensureInitialData = async () => {
   try {
     const adminEmail = 'admin@vinilos.com';
+
+    if (isSupabaseConfigured()) {
+      const existingAdmin = await supabaseRest('users', {
+        query: `email=eq.${encodeURIComponent(adminEmail)}&select=*`,
+        single: true
+      });
+      const hashedPassword = await bcrypt.hash('123456', 10);
+      if (!existingAdmin) {
+        await supabaseRest('users', {
+          method: 'POST',
+          body: {
+            name: 'Administrador',
+            email: adminEmail,
+            password: hashedPassword,
+            role: 'admin'
+          }
+        });
+        console.log('👤 Administrador creado en Supabase: admin@vinilos.com / 123456');
+      } else if (existingAdmin.role !== 'admin') {
+        await supabaseRest('users', {
+          method: 'PATCH',
+          query: `id=eq.${encodeURIComponent(existingAdmin.id)}`,
+          body: { role: 'admin' }
+        });
+      }
+      return;
+    }
+
     const existingAdmin = await User.findOne({ email: adminEmail });
     if (!existingAdmin) {
       const hashedPassword = await bcrypt.hash('123456', 10);
